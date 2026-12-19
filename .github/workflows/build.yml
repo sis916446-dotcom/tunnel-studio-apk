@@ -10,19 +10,33 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: 34.0.0
       - run: |
+          set -e
           SDK=$ANDROID_HOME
-          PLAT=$(ls -d $SDK/platforms/android-* | sort -V | tail -n 1)
-          BT=$(ls -d $SDK/build-tools/* | sort -V | tail -n 1)
-          mkdir -p build/gen build/obj build/dex
-          $BT/aapt2 compile --dir app/src/main/res -o build/res.zip 2>/dev/null || true
-          $BT/aapt2 link -o build/unaligned.apk -I "$PLAT/android.jar" --manifest app/src/main/AndroidManifest.xml --java build/gen -A app/src/main/assets
-          javac -source 17 -target 17 -cp "$PLAT/android.jar" -d build/obj $(find app/src/main/java build/gen -name "*.java")
-          $BT/d8 --output build/dex --lib "$PLAT/android.jar" $(find build/obj -name "*.class")
+          PLAT="$SDK/platforms/android-34"
+          BT="$SDK/build-tools/34.0.0"
+          mkdir -p build/gen build/obj build/dex app/src/main/res
+          $BT/aapt2 link -o build/unaligned.apk \
+            -I "$PLAT/android.jar" \
+            --manifest app/src/main/AndroidManifest.xml \
+            --java build/gen \
+            -A app/src/main/assets
+          javac -source 17 -target 17 -cp "$PLAT/android.jar" -d build/obj \
+            $(find app/src/main/java build/gen -name "*.java")
+          $BT/d8 --output build/dex --lib "$PLAT/android.jar" \
+            $(find build/obj -name "*.class")
           cp build/unaligned.apk build/unsigned.apk
           (cd build/dex && zip -q ../unsigned.apk classes.dex)
-          keytool -genkeypair -v -keystore build/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
-          $BT/apksigner sign --ks build/debug.keystore --ks-pass pass:android --key-pass pass:android --out build/TunnelStudio.apk build/unsigned.apk
+          keytool -genkeypair -v -keystore build/debug.keystore \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+          $BT/apksigner sign --ks build/debug.keystore \
+            --ks-pass pass:android --key-pass pass:android \
+            --out build/TunnelStudio.apk build/unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
           name: TunnelStudio-apk
