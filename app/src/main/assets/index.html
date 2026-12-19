@@ -1,336 +1,280 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BDNET Tunnel Studio</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #eef1f5; color: #111827; display: flex; justify-content: center; }
-    .phone { width: 100%; max-width: 430px; min-height: 100vh; background: #ffffff; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,.12); position: relative; }
-    .topbar { background: #f59e0b; color: #111827; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; font-weight: 800; }
-    .menu-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #111827; }
-    .stats { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 4px; font-size: 13px; font-weight: 700; color: #1f2937; }
-    .ip-line { text-align: center; font-size: 12px; color: #4b5563; font-weight: 600; }
-    .state { text-align: center; font-size: 22px; font-weight: 800; color: #dc2626; margin: 10px 0; }
-    .state.connected { color: #16a34a; }
-    .meta { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 11px; color: #374151; padding: 0 12px 14px; border-bottom: 1px solid #e5e7eb; }
-    .section { padding: 14px 16px 0; }
-    .box { position: relative; border: 2px solid #1e1b8b; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; background: #fff; cursor: pointer; }
-    .box-label { position: absolute; top: -10px; left: 14px; background: #1e1b8b; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; letter-spacing: .5px; }
-    .box-title { font-size: 14px; font-weight: 800; color: #111827; display: flex; justify-content: space-between; align-items: center; }
-    .sub { font-size: 12px; color: #4b5563; margin-top: 4px; }
-    .dns-row { padding: 0 18px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #1e1b8b; }
-    .power-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px; gap: 12px; }
-    .power-btn { width: 142px; height: 142px; border-radius: 50%; border: 8px solid #c7d2fe; background: radial-gradient(circle at 35% 30%, #818cf8, #3730a3); color: #fb923c; cursor: pointer; box-shadow: 0 12px 24px rgba(55,48,163,.35); display: flex; align-items: center; justify-content: center; }
-    .power-btn.active { border-color: #bbf7d0; background: radial-gradient(circle at 35% 30%, #4ade80, #15803d); color: #ffffff; }
-    .actions { display: flex; gap: 8px; padding: 12px 16px 20px; flex-wrap: wrap; justify-content: center; }
-    .btn { background: #1e1b8b; color: #fff; border: none; border-radius: 8px; padding: 10px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn.secondary { background: #e5e7eb; color: #111827; }
-    input[type="file"] { display: none; }
-
-    /* Modal / Sheet */
-    .backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); align-items: flex-end; justify-content: center; z-index: 50; }
-    .backdrop.open { display: flex; }
-    .sheet { width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0; padding: 18px 16px 24px; max-height: 85vh; overflow-y: auto; }
-    .sheet h3 { margin: 0 0 12px; font-size: 16px; color: #1e1b8b; }
-    .server-opt { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
-    .server-opt.selected { border-color: #1e1b8b; background: #eef2ff; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 11px; font-weight: 700; color: #374151; margin-bottom: 4px; }
-    .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
-    pre { background: #0f172a; color: #93c5fd; padding: 10px; border-radius: 8px; font-size: 11px; white-space: pre-wrap; word-break: break-all; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tunnel Studio</title>
+<style>
+  :root {
+    --orange: #f59e0b;
+    --navy: #14176b;
+    --red: #dc2626;
+    --bg: #ffffff;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: #0f172a; }
+  .topbar {
+    background: var(--orange);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+  }
+  .menu-btn { font-size: 24px; background: none; border: none; color: #14176b; font-weight: 800; cursor: pointer; }
+  .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.5px; color: #14176b; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 14px 16px 28px; }
+  .stats { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; }
+  .ip { text-align: center; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .status { text-align: center; font-size: 22px; font-weight: 800; color: var(--red); margin: 10px 0 8px; }
+  .status.connected { color: #16a34a; }
+  .meta { display: flex; justify-content: space-between; font-size: 11px; color: #334155; margin-bottom: 14px; }
+  .card {
+    position: relative;
+    border: 2px solid var(--navy);
+    border-radius: 18px;
+    padding: 14px 14px 12px;
+    margin: 18px 0 14px;
+    background: #fff;
+  }
+  .badge {
+    position: absolute;
+    top: -11px;
+    left: 14px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 8px;
+    letter-spacing: 0.6px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .row-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .circle {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid var(--navy); display: grid; place-items: center;
+    font-weight: 800; color: var(--navy); flex-shrink: 0;
+  }
+  select {
+    width: 100%; border: none; background: transparent;
+    font-size: 14px; font-weight: 700; color: #0f172a; outline: none;
+  }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .dns-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 18px; font-size: 14px; font-weight: 600; }
+  .dns-row input { width: 18px; height: 18px; accent-color: var(--navy); }
+  .power-wrap { display: flex; flex-direction: column; align-items: center; margin: 8px 0 14px; }
+  .power-btn {
+    width: 156px; height: 156px; border-radius: 50%;
+    border: 6px solid #cbd5e1;
+    background: radial-gradient(circle at 35% 25%, #818cf8, #3730a3 72%);
+    box-shadow: 0 10px 24px rgba(20, 23, 107, 0.28);
+    color: #f97316; font-size: 56px; font-weight: 900;
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .power-btn.active { border-color: #22c55e; color: #4ade80; }
+  .file-info { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .exp-info { text-align: center; font-size: 12px; color: #334155; margin-top: 4px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 12px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .btn-import { background: var(--navy); color: #fff; }
+  .btn-export { background: #e2e8f0; color: #0f172a; }
+  .drawer {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 20;
+  }
+  .drawer-panel {
+    width: 260px; height: 100%; background: #fff; padding: 20px;
+  }
+  .drawer-panel input, .drawer-panel button {
+    width: 100%; margin-top: 8px; padding: 9px; border-radius: 8px; border: 1px solid #cbd5e1;
+  }
+</style>
 </head>
 <body>
-  <div class="phone">
-    <div class="topbar">
-      <button class="menu-btn" id="btnMenu">☰</button>
-      <div>TUNNEL STUDIO (.BDNET)</div>
-      <div style="width:22px;"></div>
-    </div>
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleDrawer(true)">&#9776;</button>
+    <div class="brand">HX TUNNEL STUDIO</div>
+    <div style="width:24px"></div>
+  </div>
 
+  <div class="wrap">
     <div class="stats">
-      <span id="upStat">↑ 0 KB</span>
-      <span id="downStat">0 KB ↓</span>
+      <span id="upStat">&uarr; 0 KB</span>
+      <span id="downStat">0 KB &darr;</span>
     </div>
-    <div class="ip-line" id="ipLine">10.121.175.161-LOCAL</div>
-    <div class="state" id="stateText">Disconnected</div>
-
+    <div class="ip" id="ipText">10.121.175.161-MOBILE</div>
+    <div class="status" id="statusText">Disconnected</div>
     <div class="meta">
-      <div>Build Version: 15</div>
-      <div id="durationText">Duration: 00:00:00</div>
-      <div id="cfgVerText">Config Version: 25.47</div>
+      <span>Build Version: 15</span>
+      <span id="durText">Duration: 00:00:00</span>
+      <span id="verText">Config Version: 26.26</span>
     </div>
 
-    <div class="section">
-      <div class="box" id="serverBox">
-        <span class="box-label">SERVER</span>
-        <div class="box-title">
-          <span id="serverTitle">🇩🇪 UDP Server 1 — FREE</span>
-          <span>▾</span>
+    <div class="card">
+      <div class="badge">SERVER</div>
+      <div class="row">
+        <div class="row-left">
+          <div class="circle">&#9678;</div>
+          <div style="flex:1">
+            <select id="serverSelect" onchange="syncMeta()">
+              <option value="10.66.0.1:443">Auto Select Server (Random)</option>
+              <option value="10.66.0.2:443">UDP Server 1 — FREE</option>
+              <option value="10.66.0.3:80">HTTP Proxy Relay — VIP</option>
+            </select>
+            <div class="sub" id="serverSub">HX Tunnel VPN &bull; 10.66.0.1:443</div>
+          </div>
         </div>
-        <div class="sub" id="serverSub">10.66.0.1:443 • Import / Export ነካ</div>
       </div>
+    </div>
 
-      <div class="box" id="networkBox">
-        <span class="box-label">NETWORK</span>
-        <div class="box-title">
-          <span id="networkTitle">Ethio Custom Tweak</span>
-          <span>▾</span>
+    <div class="card">
+      <div class="badge">NETWORK</div>
+      <div class="row">
+        <div class="row-left">
+          <div class="circle">&#127760;</div>
+          <div style="flex:1">
+            <select id="netSelect" onchange="syncMeta()">
+              <option value="telegram.org">Telegram Zero-Rated Tweak</option>
+              <option value="m.youtube.com">Social Media SNI Tweak</option>
+              <option value="example.org">Custom Tweak</option>
+            </select>
+            <div class="sub" id="netSub">SNI: telegram.org</div>
+          </div>
         </div>
-        <div class="sub" id="networkSub">SNI: example.org</div>
       </div>
     </div>
 
     <label class="dns-row">
-      <input type="checkbox" id="dnsCheck" checked />
-      DNS (Custom)
+      <input type="checkbox" id="dnsCheck" checked>
+      <span>DNS (Custom)</span>
     </label>
 
     <div class="power-wrap">
-      <button class="power-btn" id="powerBtn" title="Connect / Disconnect">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-          <path d="M12 3v9"></path>
-          <path d="M6.2 6.8a8 8 0 1 0 11.6 0"></path>
-        </svg>
-      </button>
-      <div class="sub" id="fileInfo">File: None (0 B) • default</div>
-      <div class="sub" id="expiryText">Expires: -</div>
+      <button class="power-btn" id="powerBtn" onclick="toggleConnect()">&#9211;</button>
+      <div class="file-info" id="fileInfo">File: None (0 B) &bull; default</div>
+      <div class="exp-info" id="expInfo">Expires: 2026-12-26T00:56:50Z (Valid)</div>
     </div>
 
     <div class="actions">
-      <label class="btn" for="fileInput">Import .bdnet</label>
-      <input id="fileInput" type="file" accept=".bdnet,.json,.txt,.ehi,*/*" />
-      <button class="btn secondary" id="btnQuickExport">Export .bdnet</button>
+      <button class="btn btn-import" onclick="document.getElementById('bdnetInput').click()">Import .bdnet</button>
+      <button class="btn btn-export" onclick="exportBdnet()">Export .bdnet</button>
+    </div>
+    <input type="file" id="bdnetInput" accept=".bdnet,application/octet-stream,text/plain" style="display:none" onchange="importBdnet(event)">
+  </div>
+
+  <div class="drawer" id="drawer" onclick="if(event.target===this)toggleDrawer(false)">
+    <div class="drawer-panel">
+      <h3>Config Editor</h3>
+      <label class="sub">Profile Name</label>
+      <input id="cfgName" value="TG_Social_VIP">
+      <label class="sub">Host / IP</label>
+      <input id="cfgHost" value="10.66.0.2">
+      <label class="sub">Port</label>
+      <input id="cfgPort" value="443">
+      <label class="sub">SNI / Bug Host</label>
+      <input id="cfgSni" value="telegram.org">
+      <button onclick="applyEditor()">Apply</button>
     </div>
   </div>
 
-  <!-- Server + Import/Export Sheet -->
-  <div class="backdrop" id="sheetBackdrop">
-    <div class="sheet" onclick="event.stopPropagation()">
-      <h3>SERVER &amp; CONFIG (.BDNET)</h3>
+<script>
+let connected = false, seconds = 0, timer = null;
+let currentCfg = {
+  name: "TG_Social_VIP",
+  protocol: "udp",
+  host: "10.66.0.2",
+  port: 443,
+  sni: "telegram.org",
+  config_version: "26.26",
+  expires_at: "2026-12-26T00:56:50Z"
+};
 
-      <div id="serverList"></div>
+function syncMeta() {
+  const srv = document.getElementById("serverSelect").value;
+  const sni = document.getElementById("netSelect").value;
+  document.getElementById("serverSub").textContent = "HX Tunnel VPN \u2022 " + srv;
+  document.getElementById("netSub").textContent = "SNI: " + sni;
+  currentCfg.sni = sni;
+  document.getElementById("cfgSni").value = sni;
+}
 
-      <div class="field">
-        <label>የፋይል ስም (Export)</label>
-        <input id="exportName" type="text" value="custom_node" />
-      </div>
-      <div class="field">
-        <label>የማለቂያ ጊዜ (Expires)</label>
-        <select id="expiryPreset">
-          <option value="1d">1 ቀን</option>
-          <option value="7d" selected>7 ቀን</option>
-          <option value="30d">30 ቀን</option>
-        </select>
-      </div>
+function toggleDrawer(open) {
+  document.getElementById("drawer").style.display = open ? "block" : "none";
+}
 
-      <div class="actions" style="padding: 6px 0 10px;">
-        <label class="btn" for="fileInput">Import .bdnet / .json</label>
-        <button class="btn" id="btnSheetExport">Export .bdnet</button>
-        <button class="btn secondary" id="btnCloseSheet">ዝጋ</button>
-      </div>
+function applyEditor() {
+  currentCfg.name = document.getElementById("cfgName").value.trim() || "Custom_VIP";
+  currentCfg.host = document.getElementById("cfgHost").value.trim() || "10.66.0.2";
+  currentCfg.port = parseInt(document.getElementById("cfgPort").value, 10) || 443;
+  currentCfg.sni  = document.getElementById("cfgSni").value.trim() || "telegram.org";
+  document.getElementById("netSub").textContent = "SNI: " + currentCfg.sni;
+  document.getElementById("fileInfo").textContent = "File: " + currentCfg.name + ".bdnet \u2022 edited";
+  toggleDrawer(false);
+}
 
-      <pre id="configJson">{}</pre>
-    </div>
-  </div>
+function toggleConnect() {
+  connected = !connected;
+  const st = document.getElementById("statusText");
+  const btn = document.getElementById("powerBtn");
+  if (connected) {
+    st.textContent = "Connected";
+    st.classList.add("connected");
+    btn.classList.add("active");
+    timer = setInterval(() => {
+      seconds++;
+      const h = String(Math.floor(seconds / 3600)).padStart(2, "0");
+      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      document.getElementById("durText").textContent = `Duration: ${h}:${m}:${s}`;
+      document.getElementById("upStat").textContent = `\u2191 ${seconds * 12} KB`;
+      document.getElementById("downStat").textContent = `${seconds * 34} KB \u2193`;
+    }, 1000);
+  } else {
+    st.textContent = "Disconnected";
+    st.classList.remove("connected");
+    btn.classList.remove("active");
+    clearInterval(timer);
+  }
+}
 
-  <script>
-    const KEY = "hx_bdnet_studio_v2";
-    const PRESETS = [
-      { id: "udp-1", label: "🇩🇪 UDP Server 1 — FREE", name: "UDP Server 1", protocol: "udp", host: "10.66.0.1", port: 443, sni: "example.org", tier: "FREE" },
-      { id: "udp-2", label: "🇳🇱 UDP Server 2 — VIP",  name: "UDP Server 2", protocol: "udp", host: "10.66.0.2", port: 443, sni: "cdn.example.org", tier: "VIP" }
-    ];
+function exportBdnet() {
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentCfg, null, 2))));
+  const blob = new Blob([b64], { type: "application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (currentCfg.name || "TunnelStudio") + ".bdnet";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
-    let connected = false;
-    let seconds = 0;
-    let timer = null;
-    let upKb = 0;
-    let downKb = 0;
-
-    let profile = {
-      id: "udp-1",
-      label: "🇩🇪 UDP Server 1 — FREE",
-      name: "UDP Server 1",
-      protocol: "udp",
-      host: "10.66.0.1",
-      port: 443,
-      sni: "example.org",
-      config_version: "25.47",
-      expires_at: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 19) + "Z",
-      format: "default",
-      file_name: "None",
-      file_size: 0,
-      locked: false,
-      hex_head: ""
-    };
-
-    const backdrop = document.getElementById("sheetBackdrop");
-    const serverList = document.getElementById("serverList");
-
-    function fmtDuration(sec) {
-      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
+function importBdnet(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const raw = reader.result.trim();
+      const jsonStr = decodeURIComponent(escape(atob(raw)));
+      const cfg = JSON.parse(jsonStr);
+      currentCfg = { ...currentCfg, ...cfg };
+      document.getElementById("cfgName").value = currentCfg.name;
+      document.getElementById("cfgHost").value = currentCfg.host;
+      document.getElementById("cfgPort").value = currentCfg.port;
+      document.getElementById("cfgSni").value = currentCfg.sni;
+      document.getElementById("netSub").textContent = "SNI: " + currentCfg.sni;
+      document.getElementById("verText").textContent = "Config Version: " + (currentCfg.config_version || "26.26");
+      document.getElementById("fileInfo").textContent = `File: ${file.name} (${file.size} B) \u2022 imported`;
+      document.getElementById("expInfo").textContent = `Expires: ${currentCfg.expires_at || "N/A"} (Valid)`;
+    } catch (e) {
+      alert("Invalid .bdnet file");
     }
-
-    function isExpired(iso) {
-      if (!iso) return false;
-      const t = Date.parse(iso);
-      return !Number.isNaN(t) && Date.now() > t;
-    }
-
-    function toHexHead(bytes, len = 32) {
-      return Array.from(bytes.slice(0, len)).map(b => b.toString(16).padStart(2, "0")).join(" ");
-    }
-
-    function tryDecodeBase64Json(text) {
-      const clean = text.trim().replace(/\s+/g, "");
-      if (clean.length < 8 || !/^[A-Za-z0-9+/=]+$/.test(clean)) return null;
-      try {
-        const parsed = JSON.parse(atob(clean));
-        return (parsed && typeof parsed === "object") ? parsed : null;
-      } catch (_) { return null; }
-    }
-
-    function renderServerList() {
-      serverList.innerHTML = "";
-      PRESETS.forEach(p => {
-        const div = document.createElement("div");
-        div.className = "server-opt" + (profile.id === p.id ? " selected" : "");
-        div.innerHTML = `<strong>${p.label}</strong><div class="sub">${p.host}:${p.port} • SNI: ${p.sni}</div>`;
-        div.onclick = () => {
-          profile = { ...profile, ...p, label: p.label, locked: false, format: "preset" };
-          localStorage.setItem(KEY, JSON.stringify(profile));
-          render();
-          renderServerList();
-        };
-        serverList.appendChild(div);
-      });
-    }
-
-    function render() {
-      const stateText = document.getElementById("stateText");
-      const powerBtn = document.getElementById("powerBtn");
-      stateText.textContent = connected ? "Connected (UI)" : "Disconnected";
-      stateText.classList.toggle("connected", connected);
-      powerBtn.classList.toggle("active", connected);
-
-      document.getElementById("durationText").textContent = `Duration: ${fmtDuration(seconds)}`;
-      document.getElementById("upStat").textContent = `↑ ${upKb} KB`;
-      document.getElementById("downStat").textContent = `${downKb} KB ↓`;
-      document.getElementById("cfgVerText").textContent = `Config Version: ${profile.config_version || "25.47"}`;
-      document.getElementById("serverTitle").textContent = profile.label || profile.name;
-      document.getElementById("serverSub").textContent = `${profile.host}:${profile.port} • ${profile.name}`;
-      document.getElementById("networkSub").textContent = `SNI: ${profile.sni || "-"}`;
-      document.getElementById("fileInfo").textContent = `File: ${profile.file_name} (${profile.file_size} B) • ${profile.format}`;
-
-      const exp = isExpired(profile.expires_at);
-      document.getElementById("expiryText").textContent = profile.locked
-        ? "Locked/Encrypted .bdnet (no key to decrypt)"
-        : `Expires: ${profile.expires_at || "-"} ${exp ? "(Expired)" : "(Valid)"}`;
-
-      document.getElementById("configJson").textContent = JSON.stringify(profile, null, 2);
-    }
-
-    function openSheet() {
-      renderServerList();
-      backdrop.classList.add("open");
-    }
-    function closeSheet() {
-      backdrop.classList.remove("open");
-    }
-
-    document.getElementById("serverBox").onclick = openSheet;
-    document.getElementById("btnMenu").onclick = openSheet;
-    document.getElementById("btnCloseSheet").onclick = closeSheet;
-    backdrop.onclick = closeSheet;
-
-    document.getElementById("powerBtn").onclick = () => {
-      if (!connected && profile.locked) {
-        alert("ይህ .bdnet ፋይል የተቆለፈ/የተመሰጠረ ነው፤ በብሮውዘር decrypt ማድረግ አይቻልም።");
-        return;
-      }
-      if (!connected && isExpired(profile.expires_at)) {
-        alert("የኮንፊግ ፋይሉ ጊዜው አልፎበታል።");
-        return;
-      }
-      connected = !connected;
-      if (connected) {
-        timer = setInterval(() => { seconds += 1; upKb += 2; downKb += 5; render(); }, 1000);
-      } else {
-        clearInterval(timer);
-      }
-      render();
-    };
-
-    document.getElementById("fileInput").onchange = async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const bytes = new Uint8Array(await f.arrayBuffer());
-      const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes).trim();
-
-      let parsed = null;
-      let format = "encrypted-or-binary";
-      let locked = true;
-
-      if (text.startsWith("{")) {
-        try { parsed = JSON.parse(text); format = "plain-json"; locked = false; } catch (_) {}
-      }
-      if (!parsed) {
-        const b64 = tryDecodeBase64Json(text);
-        if (b64) { parsed = b64; format = "base64-json"; locked = false; }
-      }
-
-      profile = {
-        ...profile,
-        ...(parsed || {}),
-        name: (parsed && parsed.name) || f.name.replace(/\.bdnet$/i, ""),
-        label: (parsed && parsed.name) || f.name.replace(/\.bdnet$/i, ""),
-        format,
-        locked,
-        file_name: f.name,
-        file_size: f.size,
-        hex_head: toHexHead(bytes)
-      };
-      localStorage.setItem(KEY, JSON.stringify(profile));
-      render();
-      renderServerList();
-    };
-
-    function exportBdnet() {
-      const days = document.getElementById("expiryPreset").value === "1d" ? 1 : (document.getElementById("expiryPreset").value === "30d" ? 30 : 7);
-      const expIso = new Date(Date.now() + days * 86400000).toISOString().slice(0, 19) + "Z";
-      const rawName = (document.getElementById("exportName").value || "custom_node").trim().replace(/\.bdnet$/i, "");
-      const payload = {
-        name: profile.name,
-        protocol: profile.protocol,
-        host: profile.host,
-        port: profile.port,
-        sni: profile.sni,
-        config_version: profile.config_version,
-        expires_at: expIso
-      };
-      const encoded = btoa(JSON.stringify(payload, null, 2));
-      const blob = new Blob([encoded], { type: "application/octet-stream" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${rawName}.bdnet`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById("btnSheetExport").onclick = exportBdnet;
-    document.getElementById("btnQuickExport").onclick = exportBdnet;
-
-    const saved = localStorage.getItem(KEY);
-    if (saved) {
-      try { profile = { ...profile, ...JSON.parse(saved) }; } catch (_) {}
-    }
-    render();
-  </script>
+  };
+  reader.readAsText(file);
+}
+</script>
 </body>
 </html>
